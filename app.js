@@ -11,7 +11,7 @@ const fitAll=()=>all(".wall").forEach(fit);fitAll();const ro=new ResizeObserver(
 let set=[],at=0;const box=$("#box");
 // drop the old video fully, so it stops downloading before the next one starts
 const clear=()=>{all("#media video").forEach(v=>{v.pause();v.removeAttribute("src");v.load()});$("#media").innerHTML=""};
-const show=()=>{const s=set[at],m=$("#media");clear();const e=document.createElement(s.v?"video":"img");if(s.v){e.src=s.v;e.poster=s.p;e.controls=e.playsInline=e.autoplay=true}else{e.src=s.src;e.alt=s.alt}m.append(e);all(".pv,.nx",box).forEach(x=>x.hidden=set.length<2);if(!box.open)box.showModal();if(s.v)e.play().catch(()=>{})};
+const show=()=>{const s=set[at],m=$("#media");clear();const e=document.createElement(s.v?"video":"img");if(s.v){e.src=s.v;e.poster=s.p;e.controls=e.playsInline=e.autoplay=true}else{e.src=s.src;e.alt=s.alt}m.append(e);all(".pv,.nx",box).forEach(x=>x.hidden=set.length<2);if(!box.open)box.showModal();if(s.v){e.play().catch(()=>{});setTimeout(()=>{if(e.isConnected&&!e.readyState){e.load();e.play().catch(()=>{})}},4000)}};
 const go=n=>{at=(at+n+set.length)%set.length;show()};
 const shut=()=>{clear();if(box.open)box.close()};box.addEventListener("cancel",e=>{e.preventDefault();shut()});
 $(".x",box).onclick=shut;$(".pv",box).onclick=()=>go(-1);$(".nx",box).onclick=()=>go(1);
