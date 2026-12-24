@@ -9,9 +9,11 @@ rows.forEach(o=>{const s=o.reduce((a,i)=>a+r[i],0),h=Math.min((W-g*(o.length-1))
 const fitAll=()=>all(".wall").forEach(fit);fitAll();const ro=new ResizeObserver(es=>es.forEach(e=>{const w=e.target,n=Math.floor(e.contentRect.width);if(w._w!=n){w._w=n;fit(w)}}));all(".wall").forEach(w=>ro.observe(w));
 // photos and videos open in one full-screen viewer
 let set=[],at=0;const box=$("#box");
-const show=()=>{const s=set[at],m=$("#media");m.innerHTML="";const e=document.createElement(s.v?"video":"img");if(s.v){e.src=s.v;e.poster=s.p;e.controls=e.playsInline=e.autoplay=true}else{e.src=s.src;e.alt=s.alt}m.append(e);all(".pv,.nx",box).forEach(x=>x.hidden=set.length<2);if(!box.open)box.showModal();if(s.v)e.play().catch(()=>{})};
+// drop the old video fully, so it stops downloading before the next one starts
+const clear=()=>{all("#media video").forEach(v=>{v.pause();v.removeAttribute("src");v.load()});$("#media").innerHTML=""};
+const show=()=>{const s=set[at],m=$("#media");clear();const e=document.createElement(s.v?"video":"img");if(s.v){e.src=s.v;e.poster=s.p;e.controls=e.playsInline=e.autoplay=true}else{e.src=s.src;e.alt=s.alt}m.append(e);all(".pv,.nx",box).forEach(x=>x.hidden=set.length<2);if(!box.open)box.showModal();if(s.v)e.play().catch(()=>{})};
 const go=n=>{at=(at+n+set.length)%set.length;show()};
-const shut=()=>{all("video",box).forEach(v=>v.pause());$("#media").innerHTML="";if(box.open)box.close()};box.addEventListener("cancel",e=>{e.preventDefault();shut()});
+const shut=()=>{clear();if(box.open)box.close()};box.addEventListener("cancel",e=>{e.preventDefault();shut()});
 $(".x",box).onclick=shut;$(".pv",box).onclick=()=>go(-1);$(".nx",box).onclick=()=>go(1);
 box.onclick=e=>{if(e.target==box||e.target.id=="media")shut()};
 box.addEventListener("keydown",e=>{if(set.length>1&&e.key=="ArrowRight")go(1);if(set.length>1&&e.key=="ArrowLeft")go(-1)});
