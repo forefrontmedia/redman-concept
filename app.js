@@ -2,11 +2,6 @@ const $=(s,r=document)=>r.querySelector(s),all=(s,r=document)=>[...r.querySelect
 const nav=$("nav"),menu=$("#menu");menu.onclick=()=>{const o=nav.classList.toggle("open");menu.setAttribute("aria-expanded",o);menu.textContent=o?"Close":"Menu"};
 document.addEventListener("keydown",e=>{if(e.key=="Escape"&&nav.classList.contains("open")){menu.click();menu.focus()}});
 const hv=$(".reel video"),pb=$("#pause");if(hv){const say=()=>{pb.setAttribute("aria-label",hv.paused?"Play video":"Pause video");pb.classList.toggle("off",hv.paused)};hv.onplay=hv.onpause=say;pb.onclick=()=>hv.paused?hv.play():hv.pause();if(matchMedia("(prefers-reduced-motion:reduce)").matches){hv.autoplay=false;hv.pause()}else hv.play().catch(say);say()}
-// fill every row of a photo wall edge to edge
-const fit=w=>{const W=Math.floor(w.getBoundingClientRect().width),g=8,T=innerWidth<820?150:290,b=all("button:not([hidden])",w),r=b.map(x=>parseFloat(x.style.getPropertyValue("--r")));if(!W||!b.length)return;w.classList.add("fit");let rows=[],cur=[],sum=0;r.forEach((v,i)=>{cur.push(i);sum+=v;if((W-g*(cur.length-1))/sum<=T){rows.push(cur);cur=[];sum=0}});
-if(cur.length){const h=(W-g*(cur.length-1))/sum;if(rows.length&&h>T*1.55){const m=rows.pop().concat(cur),half=Math.ceil(m.length/2);if(m.length>3)rows.push(m.slice(0,half),m.slice(half));else rows.push(m)}else rows.push(cur)}
-rows.forEach(o=>{const s=o.reduce((a,i)=>a+r[i],0),h=Math.min((W-g*(o.length-1))/s,T*2.2);o.forEach(i=>{b[i].style.width=Math.floor(h*r[i]*100)/100-.02+"px";b[i].style.height=h+"px"})})};
-const fitAll=()=>all(".wall").forEach(fit);fitAll();const ro=new ResizeObserver(es=>es.forEach(e=>{const w=e.target,n=Math.floor(e.contentRect.width);if(w._w!=n){w._w=n;fit(w)}}));all(".wall").forEach(w=>ro.observe(w));
 // photos and videos open in one full-screen viewer
 let set=[],at=0;const box=$("#box");
 // drop the old video fully, so it stops downloading before the next one starts
@@ -18,9 +13,9 @@ $(".x",box).onclick=shut;$(".pv",box).onclick=()=>go(-1);$(".nx",box).onclick=()
 box.onclick=e=>{if(e.target==box||e.target.id=="media")shut()};
 box.addEventListener("keydown",e=>{if(set.length>1&&e.key=="ArrowRight")go(1);if(set.length>1&&e.key=="ArrowLeft")go(-1)});
 let tx=null;box.addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});box.addEventListener("touchend",e=>{if(tx===null||set.length<2)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>50)go(d<0?1:-1)});
-document.addEventListener("click",e=>{const f=e.target.closest(".film"),w=e.target.closest(".wall button");
+document.addEventListener("click",e=>{const f=e.target.closest(".film"),w=e.target.closest(".pics button");
 if(f){set=[{v:f.dataset.v,p:$("img",f).src}];at=0;show()}
-if(w){const L=all("button:not(.out)",w.closest(".wall")).filter(b=>b.dataset.full);set=L.map(b=>({src:b.dataset.full,alt:$("img",b).alt}));at=L.indexOf(w);show()}});
+if(w){const L=all("[data-full]",w.closest(".pics"));set=L.map(b=>({src:b.dataset.full,alt:$("img",b).alt}));at=L.indexOf(w);show()}});
 all(".chips button").forEach(b=>b.onclick=()=>{const [a,z]=b.dataset.h.split("-").map(Number);all(".chips button").forEach(x=>x.setAttribute("aria-pressed",x==b));all("#sauces article").forEach(x=>x.hidden=+x.dataset.heat<a||+x.dataset.heat>z)});
 all("form").forEach(f=>f.onsubmit=e=>{e.preventDefault();f.reset();$(".sent",f).textContent=f.dataset.msg});
 // cart, kept in this browser only
