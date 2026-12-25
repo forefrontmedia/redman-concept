@@ -28,3 +28,14 @@ const openCart=()=>{$("#note").textContent="";if(!cart.open)cart.showModal()};
 all(".add").forEach(b=>b.onclick=()=>{const s=$("select",b.closest(".row")||document.createElement("i"));let p=+b.dataset.p,n=b.dataset.n;if(s){if(s.hasAttribute("data-price"))p=+s.value;else n+=" ("+s.value+")"}const l=bag.find(x=>x.n==n&&x.p==p);l?l.q++:bag.push({n,p,q:1});draw();openCart()});
 $("#cartb").onclick=openCart;$(".cx").onclick=()=>cart.close();cart.onclick=e=>{if(e.target==cart)cart.close()};
 $("#check").onclick=()=>$("#note").textContent="This is a concept, so checkout is off. On the live site this goes to payment.";
+
+// heat bar: marks the sauce on screen, steps milder or hotter
+const hb=$("#hb");if(hb){const S=all("a",hb).map(a=>({a,el:$(a.hash)})),W=$("#heat"),hm=$("#hm"),hh=$("#hh");let cur=[0],lock=-1,lt=0;
+const tick=()=>{const m=innerHeight*.5,r=W.getBoundingClientRect();hb.classList.toggle("on",r.top<m&&r.bottom>m);
+const hit=S.map((s,i)=>{const b=s.el.getBoundingClientRect();return b.top<=m&&b.bottom>m?i:-1}).filter(i=>i>=0);if(lock>=0)cur=[lock];else if(hit.length)cur=hit;
+S.forEach((s,i)=>{const on=cur.includes(i);s.a.classList.toggle("on",on);on?s.a.setAttribute("aria-current","true"):s.a.removeAttribute("aria-current")});
+hm.disabled=cur[0]==0;hh.disabled=cur[cur.length-1]==S.length-1};
+let raf=0;addEventListener("scroll",()=>{raf||(raf=requestAnimationFrame(()=>{raf=0;tick()}))},{passive:true});addEventListener("resize",tick);tick();
+const free=()=>{if(lock>=0){lock=-1;clearTimeout(lt);tick()}};addEventListener("scrollend",free);
+const jump=i=>{const e=S[i].el;lock=i;clearTimeout(lt);lt=setTimeout(free,2600);e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:e.offsetHeight<innerHeight*.9?"center":"start"});tick()};
+hm.onclick=()=>jump(cur[0]-1);hh.onclick=()=>jump(cur[cur.length-1]+1)}
