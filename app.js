@@ -1,41 +1,114 @@
-const $=(s,r=document)=>r.querySelector(s),all=(s,r=document)=>[...r.querySelectorAll(s)];
-const nav=$("nav"),menu=$("#menu");menu.onclick=()=>{const o=nav.classList.toggle("open");menu.setAttribute("aria-expanded",o);menu.textContent=o?"Close":"Menu"};
-document.addEventListener("keydown",e=>{if(e.key=="Escape"&&nav.classList.contains("open")){menu.click();menu.focus()}});
-const hv=$(".reel video"),pb=$("#pause");if(hv){const say=()=>{pb.setAttribute("aria-label",hv.paused?"Play video":"Pause video");pb.classList.toggle("off",hv.paused)};hv.onplay=hv.onpause=say;pb.onclick=()=>hv.paused?hv.play():hv.pause();if(matchMedia("(prefers-reduced-motion:reduce)").matches){hv.autoplay=false;hv.pause()}else hv.play().catch(say);say()}
-// photos and videos open in one full-screen viewer
-let set=[],at=0;const box=$("#box");
-// drop the old video fully, so it stops downloading before the next one starts
-const clear=()=>{all("#media video").forEach(v=>{v.pause();v.removeAttribute("src");v.load()});$("#media").innerHTML=""};
-const show=()=>{const s=set[at],m=$("#media");clear();const e=document.createElement(s.v?"video":"img");if(s.v){e.src=s.v;e.poster=s.p;e.controls=e.playsInline=e.autoplay=true}else{e.src=s.src;e.alt=s.alt}m.append(e);all(".pv,.nx",box).forEach(x=>x.hidden=set.length<2);if(!box.open)box.showModal();if(s.v){e.play().catch(()=>{});setTimeout(()=>{if(e.isConnected&&!e.readyState){e.load();e.play().catch(()=>{})}},4000)}};
-const go=n=>{at=(at+n+set.length)%set.length;show()};
-const shut=()=>{clear();if(box.open)box.close()};box.addEventListener("cancel",e=>{e.preventDefault();shut()});
-$(".x",box).onclick=shut;$(".pv",box).onclick=()=>go(-1);$(".nx",box).onclick=()=>go(1);
-box.onclick=e=>{if(e.target==box||e.target.id=="media")shut()};
-box.addEventListener("keydown",e=>{if(set.length>1&&e.key=="ArrowRight")go(1);if(set.length>1&&e.key=="ArrowLeft")go(-1)});
-let tx=null;box.addEventListener("touchstart",e=>tx=e.touches[0].clientX,{passive:true});box.addEventListener("touchend",e=>{if(tx===null||set.length<2)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>50)go(d<0?1:-1)});
-document.addEventListener("click",e=>{const f=e.target.closest(".film"),w=e.target.closest(".pics button");
-if(f){set=[{v:f.dataset.v,p:$("img",f).src}];at=0;show()}
-if(w){const L=all("[data-full]",w.closest(".pics"));set=L.map(b=>({src:b.dataset.full,alt:$("img",b).alt}));at=L.indexOf(w);show()}});
-all(".chips button").forEach(b=>b.onclick=()=>{const [a,z]=b.dataset.h.split("-").map(Number);all(".chips button").forEach(x=>x.setAttribute("aria-pressed",x==b));all("#sauces article").forEach(x=>x.hidden=+x.dataset.heat<a||+x.dataset.heat>z)});
-all("form").forEach(f=>f.onsubmit=e=>{e.preventDefault();f.reset();$(".sent",f).textContent=f.dataset.msg});
-// cart, kept in this browser only
-let bag=[];try{bag=JSON.parse(localStorage.getItem("trm-cart"))||[]}catch(e){}
-const cart=$("#cart"),usd=n=>"$"+n.toFixed(2).replace(".00","");
-const draw=()=>{try{localStorage.setItem("trm-cart",JSON.stringify(bag))}catch(e){}
-$("#count").textContent=bag.reduce((a,l)=>a+l.q,0);$("#empty").hidden=$("#check").hidden=true;$("#empty").hidden=bag.length>0;$("#check").hidden=$("#total").hidden=!bag.length;$("#total").textContent="Total "+usd(bag.reduce((a,l)=>a+l.q*l.p,0));
-const L=$("#lines");L.innerHTML="";bag.forEach((l,i)=>{const li=document.createElement("li"),n=document.createElement("span"),q=document.createElement("div");n.textContent=l.n+", "+usd(l.p);q.className="qty";[["\u2212",-1,"Remove one "],["+",1,"Add one "]].forEach(([t,d,s],k)=>{const b=document.createElement("button");b.textContent=t;b.setAttribute("aria-label",s+l.n);b.onclick=()=>{l.q+=d;if(l.q<1)bag.splice(i,1);draw()};q.append(b);if(!k){const c=document.createElement("span");c.textContent=l.q;q.append(c)}});li.append(n,q);L.append(li)})};draw();
-const openCart=()=>{$("#note").textContent="";if(!cart.open)cart.showModal()};
-all(".add").forEach(b=>b.onclick=()=>{const s=$("select",b.closest(".row")||document.createElement("i"));let p=+b.dataset.p,n=b.dataset.n;if(s){if(s.hasAttribute("data-price"))p=+s.value;else n+=" ("+s.value+")"}const l=bag.find(x=>x.n==n&&x.p==p);l?l.q++:bag.push({n,p,q:1});draw();openCart()});
-$("#cartb").onclick=openCart;$(".cx").onclick=()=>cart.close();cart.onclick=e=>{if(e.target==cart)cart.close()};
-$("#check").onclick=()=>$("#note").textContent="This is a concept, so checkout is off. On the live site this goes to payment.";
+/* The red brush line: one path for the phone, one for desktop, drawn as you scroll.
+   Point: [section, x, y, width, layer]; layer 1 passes in front of the bottles. Each page's own path is in its -line.js file. */
+(() => {
+const $ = s => document.querySelector(s), page = $('#page'), root = document.documentElement;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Where a cut-out stands, read from the page: centre of its foot, half width, tilt (all in layout units)
+const at = id => { const e = document.getElementById(id), k = e, w = k.offsetWidth / u, h = k.offsetHeight / u, r = (parseFloat(getComputedStyle(k).rotate) || 0) * Math.PI / 180, n = /nada/.test((k.src || '')) ? .32 : .5;
+  const x0 = k.offsetLeft / u + w / 2, y0 = k.offsetTop / u + h / 2, dx = w * (n - .5), dy = h / 2;
+  return { s: k.closest('.s').id, x: x0 + dx * Math.cos(r) - dy * Math.sin(r), y: y0 + dx * Math.sin(r) + dy * Math.cos(r), top: k.offsetTop / u, h, hw: (n === .5 ? w / 2 : w * .32), r, cx: x0 + dx }; };
+// the line comes in behind the bottle, runs round one side and out in front under its foot. dir 1 leaves right, -1 leaves left
+const stand = (id, dir, w, o = {}) => { const b = at(id), s = b.s, ov = o.ov ?? b.h * .012, yb = d => b.y + w / 2 - ov + d * Math.tan(b.r), R = b.hw + w * .5 + (o.air ?? 14), e = o.e ?? .2, y = f => b.top + b.h * f, m = o.t && { t: o.t, size: Math.min(o.size, b.hw * .46), start: 1 };
+  return [...(o.near ? [] : [[s, b.cx + dir * b.hw * 1.5, y(e + .035), w, 0]]), [s, b.cx, y(e), w, 0], [s, b.cx - dir * b.hw * 1.15, y(e + .1), w, 0], [s, b.x - dir * R, y(o.mid ?? .66), w, 0], [s, b.x - dir * (b.hw + w * .42), b.y - w * .1, w, 1],
+    [s, b.x - dir * b.hw * .72, yb(-dir * b.hw * .72), w, 1, m], [s, b.x + dir * b.hw * .1, yb(dir * b.hw * .1), w, 1], [s, b.x + dir * b.hw, yb(dir * b.hw), w, 1, m && { end: 1 }], [s, b.x + dir * (b.hw + 46 * (o.k || 1)), yb(dir * b.hw) - 2, w, 1]]; };
+// just the pass under a foot, for things already on the line
+const under = (id, dir, w, o = {}) => { const b = at(id), ov = o.ov ?? b.h * .012, yb = d => b.y + w / 2 - ov + d * Math.tan(b.r), m = o.t && { t: o.t, size: Math.min(o.size, b.hw * .46), start: 1 }; return [[b.s, b.x - dir * b.hw, yb(-dir * b.hw), w, 1, m], [b.s, b.x, yb(0), w, 1], [b.s, b.x + dir * b.hw, yb(dir * b.hw), w, 1, m && { end: 1 }]]; };
+const UP = null;
+const to = (s, ...L) => L.map(p => [s, p[0], p[1], p[2], p[3] || 0, p[4]]);
+// a loose wave straight across the page, left to right, with words painted on it
+const band = (s, y, w, t, size, W, a = 1) => [[s, -W * .12, y + 6 * a, w, 1, t && { t, size, start: 1 }], [s, W * .2, y - 8 * a, w, 1], [s, W * .5, y + 7 * a, w, 1], [s, W * .8, y - 6 * a, w, 1], [s, W * 1.12, y + 6 * a, w, 1, t && { end: 1 }]];
+const FOOT = { phone: [['foot', -30, 40, 34, 0], ['foot', 24, 300, 40, 0], ['foot', 44, 140, 46, 0], ['foot', 130, 50, 52, 0], ['foot', 250, 46, 58, 0], ['foot', 344, 130, 62, 0], ['foot', 364, 260, 62, 0], ['foot', 310, 374, 58, 0], ['foot', 210, 424, 48, 0], ['foot', 110, 400, 34, 0]], desk: [['foot', -80, 200, 40, 0], ['foot', 200, 560, 44, 0], ['foot', 470, 440, 52, 0], ['foot', 486, 220, 62, 0], ['foot', 610, 90, 74, 0], ['foot', 790, 66, 84, 0], ['foot', 940, 150, 90, 0], ['foot', 1000, 310, 90, 0], ['foot', 940, 480, 84, 0], ['foot', 800, 580, 70, 0], ['foot', 640, 580, 50, 0]] };
+const kit = { stand, under, UP, to, band, at };
 
-// heat bar: marks the sauce on screen, steps milder or hotter
-const hb=$("#hb");if(hb){const S=all("a",hb).map(a=>({a,el:$(a.hash)})),W=$("#heat"),hm=$("#hm"),hh=$("#hh");let cur=[0],lock=-1,lt=0;
-const tick=()=>{const m=innerHeight*.5,r=W.getBoundingClientRect();hb.classList.toggle("on",r.top<m&&r.bottom>m);
-const hit=S.map((s,i)=>{const b=s.el.getBoundingClientRect();return b.top<=m&&b.bottom>m?i:-1}).filter(i=>i>=0);if(lock>=0)cur=[lock];else if(hit.length)cur=hit;
-S.forEach((s,i)=>{const on=cur.includes(i);s.a.classList.toggle("on",on);on?s.a.setAttribute("aria-current","true"):s.a.removeAttribute("aria-current")});
-hm.disabled=cur[0]==0;hh.disabled=cur[cur.length-1]==S.length-1};
-let raf=0;addEventListener("scroll",()=>{raf||(raf=requestAnimationFrame(()=>{raf=0;tick()}))},{passive:true});addEventListener("resize",tick);tick();
-const free=()=>{if(lock>=0){lock=-1;clearTimeout(lt);tick()}};addEventListener("scrollend",free);
-const jump=i=>{const e=S[i].el;lock=i;clearTimeout(lt);lt=setTimeout(free,2600);e.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:e.offsetHeight<innerHeight*.9?"center":"start"});tick()};
-hm.onclick=()=>jump(cur[0]-1);hh.onclick=()=>jump(cur[cur.length-1]+1)}
+const brush = new Image(), dry = new Image();
+let P = [], words = [], u = 1, W = 0, H = 0, dpr = 1, tiles = {}, cur = 0, want = 0, seen = 0, raf = 0, TH = 0;
+const STEP = 3;
+function build() {
+  const wide = innerWidth >= 1000; u = innerWidth / (wide ? 1440 : 390);
+  W = page.clientWidth; H = page.scrollHeight; dpr = Math.min(devicePixelRatio || 1, 2); TH = 1200;
+  const top = {}; document.querySelectorAll('.s').forEach(e => top[e.id] = e.offsetTop);
+  const runs = [[]]; [...(wide ? LINE.desk(kit) : LINE.phone(kit)), UP, ...FOOT[wide ? 'desk' : 'phone']].forEach(p => p ? runs[runs.length - 1].push({ x: p[1] * u, y: top[p[0]] + p[2] * u, w: p[3] * u, z: p[4], m: p[5] }) : runs.push([]));
+  P = []; words = []; let len = 0, T = null;
+  if (runs[0].length === 0) runs.shift();
+  runs.filter(r => r.length > 1 && r[0].w).forEach((r, ri, all) => {
+    for (let i = 0; i < r.length - 1; i++) {
+      const a = r[i - 1] || r[i], b = r[i], c = r[i + 1], d = r[i + 2] || c, L = Math.hypot(c.x - b.x, c.y - b.y);
+      // tangents scaled to the segment keep uneven points from kinking
+      const t1 = Math.hypot(c.x - a.x, c.y - a.y) || 1, t2 = Math.hypot(d.x - b.x, d.y - b.y) || 1, k = L * 1.05;
+      const m1 = [(c.x - a.x) / t1 * k, (c.y - a.y) / t1 * k], m2 = [(d.x - b.x) / t2 * k, (d.y - b.y) / t2 * k];
+      if (b.m && b.m.start) T = { t: b.m.t, size: b.m.size * u, from: P.length };
+      if (b.m && b.m.end && T) { T.to = P.length; words.push(T); T = null; if (b.m.start) T = { t: b.m.t, size: b.m.size * u, from: P.length }; }
+      const n = Math.max(2, Math.ceil(L * 1.15 / STEP));
+      for (let j = 0; j < n; j++) {
+        const t = j / n, t2_ = t * t, t3 = t2_ * t, h1 = 2 * t3 - 3 * t2_ + 1, h2 = t3 - 2 * t2_ + t, h3 = -2 * t3 + 3 * t2_, h4 = t3 - t2_;
+        P.push({ x: h1 * b.x + h2 * m1[0] + h3 * c.x + h4 * m2[0], y: h1 * b.y + h2 * m1[1] + h3 * c.y + h4 * m2[1], w: b.w + (c.w - b.w) * (t2_ * 3 - t3 * 2), z: b.z, r: ri });
+      }
+    }
+    const e = r[r.length - 1]; if (T) { T.to = P.length - 1; words.push(T); T = null; }
+    P.push({ x: e.x, y: e.y, w: e.w, z: e.z, r: ri });
+  });
+  let mx = 0, tex = 0;
+  P.forEach((p, i) => {
+    const q = P[i + 1]; p.gap = !q || q.r !== p.r; const e = p.gap ? P[i - 1] : q, s = p.gap ? -1 : 1;
+    p.a = Math.atan2(s * (e.y - p.y), s * (e.x - p.x)); p.l = p.gap ? 0 : Math.hypot(q.x - p.x, q.y - p.y);
+    p.tx = tex; tex += p.l * 129 / p.w * .55; p.s = len; len += p.l; mx = Math.max(mx, p.y); p.m = mx;
+  });
+  // the first dab and the last one run dry, like the ring on the label
+  P.len = len; P.end = P[P.length - 1].w * 9; P.head = 60 * u;
+  tiles = {}; $('#back').textContent = $('#front').textContent = '';
+  const svg = $('#words'); svg.textContent = '';
+  words.forEach((k, i) => {
+    if (!k.t) return; let q = P.slice(k.from, k.to + 1).filter((_, j) => j % 3 === 0); if (q[0].x > q[q.length - 1].x) q = q.reverse();
+    const ns = 'http://www.w3.org/2000/svg', pa = document.createElementNS(ns, 'path'), t = document.createElementNS(ns, 'text'), tp = document.createElementNS(ns, 'textPath');
+    pa.id = 'w' + i; pa.setAttribute('fill', 'none'); pa.setAttribute('d', 'M' + q.map(p => p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join('L'));
+    t.setAttribute('font-size', k.size); t.setAttribute('dy', '.3em'); t.setAttribute('text-anchor', 'middle'); tp.setAttribute('href', '#w' + i); tp.setAttribute('startOffset', '50%'); tp.textContent = k.t;
+    t.append(tp); svg.append(pa, t); k.el = t;
+  });
+  want = Math.min(want, P.length - 1); const keep = cur; cur = 0; goal(); if (still) want = P.length - 1; paint(Math.max(still ? want : 0, Math.min(keep, P.length - 1)));
+  tick();
+}
+function tile(z, n) {
+  const k = z + '-' + n; if (tiles[k]) return tiles[k];
+  const c = document.createElement('canvas'), h = Math.min(TH, H - n * TH); if (h <= 0) return null;
+  c.width = Math.round(W * dpr); c.height = Math.round(h * dpr); c.style.top = n * TH + 'px'; c.style.height = h + 'px';
+  (z ? $('#front') : $('#back')).append(c); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; return tiles[k] = g;
+}
+function paint(to) {
+  const N = P.length;
+  for (let i = cur; i < to; i++) {
+    const p = P[i]; if (p.gap || p.x < -p.w - 9 || p.x > W + p.w + 9) continue;
+    const h = p.w * 1.24, o = 1 + h * .02, left = P.len - p.s, c = Math.cos(p.a), s = Math.sin(p.a), r = h / 2 + 6;
+    for (let n = Math.floor((p.y - r) / TH); n <= Math.floor((p.y + r) / TH); n++) {
+      if (n < 0) continue; const g = tile(p.z, n); if (!g) continue;
+      g.setTransform(c * dpr, s * dpr, -s * dpr, c * dpr, p.x * dpr, (p.y - n * TH) * dpr);
+      if (left < P.end) { const f = left / P.end; g.drawImage(dry, Math.min(796, f * 796), 0, 3, 160, -o, -h / 2, p.l + 2 * o, h); }
+      else g.drawImage(brush, p.tx % 3460, 0, 8, 160, -o, -h / 2, p.l + 2 * o, h);
+    }
+  }
+  cur = Math.max(cur, to); words.forEach(k => k.el && cur > k.from + (k.to - k.from) * .8 && k.el.classList.add('on'));
+}
+function goal() {
+  seen = Math.max(seen, scrollY); const y = seen + innerHeight + 90 * u - page.offsetTop; let a = 0, b = P.length - 1;
+  while (a < b) { const m = (a + b + 1) >> 1; P[m].m <= y ? a = m : b = m - 1; }
+  const hero = ($('#top').offsetTop + $('#top').offsetHeight) - 60 * u; while (a < P.length - 1 && P[a].m < hero) a++;
+  if (seen + innerHeight > document.documentElement.scrollHeight - 40) a = P.length - 1;
+  want = Math.max(want, a);
+}
+let last = 0, asked = 0;
+const ask = () => { asked = performance.now(); raf = requestAnimationFrame(tick); };
+function tick() { raf = 0; const now = performance.now(), dt = last ? Math.min(400, now - last) : 16; if (cur >= want) { last = 0; return; } last = now; let hid = cur; seen = Math.max(seen, scrollY); const off = seen - page.offsetTop - 60; while (hid < want && P[hid].m < off) hid++; if (hid > cur) paint(hid); paint(Math.min(want, cur + Math.ceil(Math.max(dt, (want - cur) * (1 - Math.exp(-dt / 95)))))); ask(); }
+function go() { goal(); root.classList.toggle('stuck', scrollY > 34); if (!raf) ask(); else if (performance.now() - asked > 200) { cancelAnimationFrame(raf); tick(); } }
+addEventListener('scroll', () => { seen = Math.max(seen, scrollY); }, { passive: true }); // counts scrolling done before the brush has loaded
+const ready = im => new Promise(r => { im.onload = im.onerror = r; });
+const a = ready(brush), b = ready(dry); brush.src = 'i/brush.webp'; dry.src = 'i/dry.webp';
+Promise.all([a, b]).then(() => { build(); addEventListener('scroll', go, { passive: true }); go(); setInterval(() => { if (!document.hidden) go(); }, 250); // slow phones: keep the line moving when frames stall
+  let w = innerWidth, t; new ResizeObserver(() => { if (Math.abs(page.scrollHeight - H) > 2) { build(); go(); } }).observe(page); addEventListener('resize', () => { if (innerWidth === w) return; w = innerWidth; clearTimeout(t); t = setTimeout(() => { want = seen = 0; build(); go(); }, 150); }); });
+
+$('#shop')?.addEventListener('click', e => { e.preventDefault(); $('#nada-s').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); });
+// menu
+const btn = $('#menu'), set = o => { root.classList.toggle('open', o); btn.setAttribute('aria-expanded', o); btn.textContent = o ? 'Close' : 'Menu'; };
+btn.addEventListener('click', () => { const o = !root.classList.contains('open'); set(o); if (o) $('#nav a').focus(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('open')) { set(false); btn.focus(); } });
+// farm loop
+const pz = $('#pause'); if (pz) { const v = $('#reel'), set2 = () => pz.textContent = v.paused ? 'Play' : 'Pause'; if (still) v.pause(); pz.addEventListener('click', () => v.paused ? v.play() : v.pause()); v.addEventListener('play', set2); v.addEventListener('pause', set2); }
+})();
