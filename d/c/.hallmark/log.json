@@ -1,0 +1,35 @@
+[
+ {
+  "mode": "build",
+  "theme": "custom",
+  "genre": "editorial",
+  "job": "buy",
+  "prompt": "Home page comp for a small batch hot sauce made on a farm; direction: a world of its own, derived from the subject",
+  "shape": "one lunar cycle: cover, five beats waxing, full moon shelf, three beats waning, new moon footer",
+  "axes": "light/high-contrast-serif/chromatic-red",
+  "hero": "cut-out bottle and a full red moon rising behind a hill of pepper plants, headline across the moon",
+  "nav": "sticky bar, wordmark art, one red Shop action, a menu",
+  "footer": "new moon: night ground with the round logo",
+  "imagery": "client photographs and footage, natural, plus bottle cut-outs made with alpha masks",
+  "entry": "moonrise: the hero moon and bottle rise once; each phase rises as it enters view",
+  "fingerprint": "Abril Fatface + Franklin Gothic URW, paper oklch(98.4% 0.004 29), accent oklch(51.8% 0.203 29.2)",
+  "sections": [
+   "cover",
+   "year in five beats",
+   "shelf of six sauces",
+   "sample packs",
+   "grandpa line",
+   "market",
+   "footer"
+  ],
+  "signature": "a red moon that waxes down the page and fills the screen behind the six bottles",
+  "idea": "The page is one lunar cycle: the moon waxes from the January seed trays to full behind the bottles, then wanes to the market",
+  "inferred": {
+   "material": "client photos, footage, brand art and the facts on the four current pages; no reviews, numbers or logos",
+   "audience": "Tennessee hot sauce buyers, judged first by the pitch owner on a phone",
+   "use": "buy a bottle",
+   "tone": "playful almanac, red moon over a pepper farm"
+  },
+  "date": "2026-12-25"
+ }
+]

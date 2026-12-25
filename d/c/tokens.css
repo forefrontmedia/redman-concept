@@ -1,0 +1,37 @@
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+
+  /* type: six sizes, far apart. The two display sizes follow the screen so the fat face fills a phone. */
+  --text-sm: 0.9375rem; --text-md: 1.0625rem;
+  --text-lead: clamp(1.1875rem, 0.45vw + 1.08rem, 1.5rem);
+  --text-name: clamp(2rem, 1vw + 1.75rem, 2.75rem);
+  --text-head: clamp(3.4rem, 15.4vw, 7.25rem);
+  --text-mega: clamp(4.4rem, 19.6vw, 10.5rem);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms; --dur-rise: 1200ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1360px; --gutter: 64px; --gap-columns: 48px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+
+  /* colour: the label. White paper, black ink, and the red of the brush ring (sampled from the ring art, 194 20 13). */
+  --color-paper: oklch(98.4% 0.004 29); --color-paper-2: oklch(95.5% 0.006 29); --color-paper-3: oklch(92% 0.008 29);
+  --color-ink: oklch(17% 0.012 29); --color-ink-2: oklch(30% 0.012 29); --color-muted: oklch(44% 0.012 29);
+  --color-rule: oklch(86% 0.008 29);
+  --color-accent: oklch(51.8% 0.203 29.2); --color-accent-ink: oklch(98.4% 0.004 29); --color-focus: oklch(17% 0.012 29);
+  --color-night: oklch(15% 0.012 29);
+
+  --font-display: "Abril Fatface", "Bodoni 72", Didot, ui-serif, serif;
+  --font-body: "franklin-gothic-urw", "Franklin Gothic Medium", ui-sans-serif, system-ui, sans-serif;
+  --font-outlier: var(--font-body);
+  --radius-card: 4px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.012em;
+
+  /* the horizon: every picture and every field rises as an arc */
+  --dome: 3.25rem; --dome-l: 4.75rem; --full: 9.5rem; --slope: 9rem;
+  /* u: one hundredth of a phone screen's width, held once the screen is wider than a phone */
+  --u: min(1vw, 4.7px);
+}
+@media (min-width: 60rem) {
+  :root { --u: min(0.38vw, 5.2px); --dome: 6rem; --dome-l: 9rem; --full: 17rem; --slope: 16rem; }
+}

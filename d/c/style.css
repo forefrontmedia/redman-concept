@@ -1,0 +1,227 @@
+/* Hallmark · shape: one lunar cycle (cover, five beats waxing, the full moon shelf, three beats waning, new moon footer) · genre: editorial · theme: custom · job: buy · idea: "The page is one lunar cycle: a red moon waxes from the January seed trays to full behind the bottles, then wanes to the market" · vibe: "red moon over a pepper farm"
+ * paper: oklch(98.4% 0.004 29) · accent: oklch(51.8% 0.203 29.2) · display: Abril Fatface · body: Franklin Gothic URW · hero: a cut-out bottle and a full red moon rising behind a hill of pepper plants, the headline across the moon · nav: sticky bar, wordmark art, one red Shop action, a menu · footer: a new moon, the night ground with the round logo · imagery: the client's photographs and footage, natural, plus bottle cut-outs (alpha masks only) · signature: the moon that waxes down the page and fills the screen behind the six bottles
+ * axes: light/high-contrast-serif/chromatic-red · posture: committed (the moon's red carries the shelf, about a fifth of the page) · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H4 E3 S5 R3 V5 · weakest: E and R, a collage is easy to overload; kept one device (the moon), one picture edge (the arc), and cut the brand ring, stamp and pepper art */
+/* Hallmark · owner's update · Ryan opened the design rules for this site ("You can break design rules with this one only and think outside the box"), so the screen-unit sizes, the round two-line action, the phase drawings and the tight section gaps below are decisions, not slips */
+/* Hallmark · waive 80 · eight small paths, each a moon phase with a name in the markup · the phases are a diagram of the lunar cycles the O.G. ferments for, and the heat scale drawn the same way */
+/* Hallmark · waive 59 · the red field and the night footer overlap their neighbours on purpose · the moon has to rise over the bottling photo and set behind the pack boxes, so those sections share ground */
+/* Hallmark · dismissed 3 · the three columns hold the six bottles of the range, one product each, not icon tiles */
+/* Hallmark · dismissed 23 · the open phone menu is the full moon; the posture line declares red as a carried field */
+/* Hallmark · waive 83 · every picture is the client's own photograph or footage of the farm · the pitch is a photographer's work, so the pictures carry more of the page than a third */
+@import url("./tokens.css");
+@import url("./base.css");
+
+.defs { position: absolute; }
+
+/* ---------- chrome ---------- */
+
+.strip { max-width: none; margin: 0; padding: var(--space-xs) var(--space-md); background: var(--color-night); color: var(--color-paper); font-size: var(--text-sm); text-align: center; }
+
+.nav { position: sticky; top: 0; z-index: var(--z-sticky-nav); display: flex; align-items: center; gap: var(--space-xs); min-height: 3.75rem; padding: var(--space-xs) var(--gutter); background: var(--color-paper); }
+.nav__mark { display: flex; align-items: center; min-height: 2.875rem; margin-right: auto; }
+.nav__mark img { width: auto; height: 2.625rem; }
+.nav__links { display: none; }
+.nav__shop, .nav__menu, .btn, .vbtn, .menu__close { display: inline-flex; align-items: center; justify-content: center; min-height: 2.875rem; padding: 0 var(--space-lg); border: 0; border-radius: var(--radius-pill); font-family: var(--font-body); font-size: var(--text-md); font-weight: 700; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.nav__shop { background: var(--color-accent); color: var(--color-accent-ink); }
+.nav__menu { padding: 0 var(--space-md); background: none; color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-ink); }
+@media (hover: hover) {
+  .nav__shop:hover, .btn--red:hover { background: var(--color-ink); color: var(--color-paper); }
+  .nav__menu:hover, .btn--ink:hover { background: var(--color-accent); color: var(--color-accent-ink); box-shadow: none; }
+  .btn--paper:hover, .vbtn:hover, .menu__close:hover { background: var(--color-ink); color: var(--color-paper); }
+  .nav__links a:hover, .link:hover, .foot a:hover { text-decoration-thickness: 3px; }
+}
+.nav__shop:active, .nav__menu:active, .btn:active, .vbtn:active, .menu__close:active, .disc:active { opacity: 0.85; }
+
+.btn--paper, .vbtn, .menu__close { background: var(--color-paper); color: var(--color-ink); }
+.btn--red { background: var(--color-accent); color: var(--color-accent-ink); }
+.btn--ink { background: none; color: var(--color-ink); box-shadow: inset 0 0 0 2px var(--color-ink); }
+.nav__menu:disabled, .vbtn:disabled, .menu__close:disabled { background: var(--color-paper-3); color: var(--color-muted); box-shadow: none; cursor: not-allowed; }
+.link { display: inline-block; padding: var(--space-sm) 0; font-size: var(--text-md); font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 0.22em; }
+.price { font-family: var(--font-display); font-size: var(--text-name); font-variant-numeric: tabular-nums; line-height: 1; }
+
+.menu { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; flex-direction: column; justify-content: center; gap: var(--space-xl); padding: var(--space-2xl) var(--gutter); background: var(--color-accent); color: var(--color-accent-ink); --color-focus: var(--color-paper); }
+.menu__links { display: grid; gap: var(--space-2xs); }
+.menu__links a { font-family: var(--font-display); font-size: var(--text-head); line-height: 1.04; text-decoration: none; }
+.menu__close { align-self: flex-start; }
+
+/* ---------- the two shapes: a moon and a horizon ---------- */
+
+.land { position: relative; z-index: 2; margin: 0; overflow: hidden; background: var(--color-paper-3); }
+.land img, .land video { width: 100%; height: 100%; object-fit: cover; }
+.land--dome { border-radius: 50% 50% 0 0 / var(--dome) var(--dome) 0 0; }
+.land--lens { border-radius: 50% / var(--dome); }
+.land--slope-l { width: 84%; margin-left: auto; border-radius: var(--slope) 0 0 0; }
+.land--slope-r { width: 84%; border-radius: 0 var(--slope) 0 0; }
+.land--film { aspect-ratio: 3 / 2; }
+
+.beat__moon, .packs__moon, .market__moon { position: absolute; top: calc(-14 * var(--u)); right: var(--gutter); z-index: 1; display: block; width: calc(46 * var(--u)); aspect-ratio: 1; color: var(--color-accent); fill: currentColor; overflow: visible; }
+
+.vbtn { position: absolute; right: 14%; bottom: var(--space-sm); z-index: 2; min-height: 2.75rem; padding: 0 var(--space-md); font-size: var(--text-sm); }
+
+/* ---------- the cover ---------- */
+
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); }
+.hero__head { position: relative; z-index: 3; padding: var(--space-md) var(--gutter) 0; font-size: var(--text-mega); font-weight: 400; line-height: 0.9; letter-spacing: var(--tracking-display); }
+.hero__sky { position: relative; height: calc(124 * var(--u)); margin-top: calc(-11 * var(--u)); }
+.hero__moon { position: absolute; top: 0; left: 50%; width: calc(112 * var(--u)); aspect-ratio: 1; margin-left: calc(-48 * var(--u)); border-radius: 50%; background: var(--color-accent); animation: moonrise var(--dur-rise) var(--ease-out) both; }
+.hero__bottle { position: absolute; top: calc(9 * var(--u)); left: 50%; z-index: 2; width: auto; max-width: none; height: calc(126 * var(--u)); margin-left: calc(-12 * var(--u)); rotate: 5deg; transform-origin: 50% 100%; animation: moonrise var(--dur-rise) var(--ease-out) 80ms both; }
+.disc { position: absolute; top: calc(74 * var(--u)); left: calc(50% - 46 * var(--u)); z-index: 4; display: grid; place-content: center; width: calc(25 * var(--u)); aspect-ratio: 1; padding: var(--space-xs); border-radius: 50%; background: var(--color-ink); color: var(--color-paper); font-family: var(--font-display); font-size: calc(4.5 * var(--u)); line-height: 1.02; text-align: center; text-decoration: none; white-space: nowrap; rotate: -9deg; --color-focus: var(--color-ink); }
+.hero__hill { z-index: 3; height: calc(72 * var(--u)); margin-top: calc(-9 * var(--u)); }
+.hero__hill img { object-position: 48% 100%; }
+.hero__lede { padding: var(--space-lg) var(--gutter) 0; }
+.hero__lede p { max-width: 28ch; font-family: var(--font-display); font-size: var(--text-name); line-height: 1.08; }
+.hero__lede .link { margin-top: var(--space-sm); }
+
+@keyframes moonrise { from { translate: 0 9%; } to { translate: 0 0; } }
+
+/* ---------- the year, waxing ---------- */
+
+.year { padding-top: var(--space-2xl); }
+.beat { position: relative; padding-top: var(--space-3xl); }
+.beat__say { position: relative; z-index: 3; padding: 0 var(--gutter); }
+.beat__head, .shelf__title, .packs__title, .told__line, .market__title { position: relative; z-index: 2; font-size: var(--text-head); font-weight: 400; line-height: 0.94; letter-spacing: var(--tracking-display); }
+.beat__say p, .shelf__head p, .told__say p, .market__say p { position: relative; z-index: 2; max-width: 30ch; margin-top: var(--space-sm); font-size: var(--text-lead); line-height: 1.38; }
+.beat__ground { position: relative; margin-top: var(--space-lg); }
+
+.js .beat__moon, .js .packs__moon, .js .market__moon { translate: 0 22%; transition: translate var(--dur-rise) var(--ease-out); }
+.js .beat__moon.is-up, .js .packs__moon.is-up, .js .market__moon.is-up { translate: 0 0; }
+
+/* January: the first sliver, behind the end of the word */
+.beat--jan .beat__head { font-size: calc(var(--text-head) * 1.42); }
+.beat--jan .beat__moon { top: calc(-22 * var(--u)); }
+.beat--garden .land, .beat--ferment .land { aspect-ratio: 5 / 6; }
+.beat--bottle .land { width: 76%; aspect-ratio: 6 / 7; }
+
+/* eight moons across the sky, on the path a moon takes */
+.eight { display: flex; justify-content: space-between; height: 4.25rem; margin-bottom: var(--space-lg); }
+.eight i { display: block; width: 9.4%; aspect-ratio: 1; align-self: flex-end; border-radius: 50%; background: var(--color-accent); }
+.eight i:nth-child(1), .eight i:nth-child(8) { translate: 0 0; }
+.eight i:nth-child(2), .eight i:nth-child(7) { translate: 0 -0.95rem; }
+.eight i:nth-child(3), .eight i:nth-child(6) { translate: 0 -1.6rem; }
+.eight i:nth-child(4), .eight i:nth-child(5) { translate: 0 -1.95rem; }
+
+/* ---------- full moon: the shelf ---------- */
+
+.shelf { position: relative; z-index: 4; margin-top: calc(-1 * var(--space-3xl)); padding: calc(var(--full) * 0.6) 0 calc(var(--dome-l) + var(--space-3xl)); border-radius: 50% / var(--full) var(--full) var(--dome-l) var(--dome-l); background: var(--color-accent); color: var(--color-accent-ink); --color-focus: var(--color-paper); }
+.shelf__head { padding: 0 var(--gutter); text-align: center; }
+.shelf__head p { margin-inline: auto; }
+.range { margin: var(--space-lg) 0 0; padding: 0; list-style: none; }
+.sauce { position: relative; display: grid; grid-template-columns: 37% minmax(0, 1fr); column-gap: var(--space-sm); align-items: end; padding: var(--space-lg) var(--gutter) 0; overflow: hidden; }
+.sauce::after { content: ""; position: absolute; right: -12%; bottom: 0; left: -12%; z-index: 2; height: 2.75rem; border-top: 2px solid var(--color-accent-ink); border-radius: 50% 50% 0 0 / 100% 100% 0 0; background: var(--color-accent); }
+.sauce__pic { display: flex; justify-content: center; align-items: flex-end; }
+.sauce__pic img { width: auto; max-width: none; height: 21.5rem; rotate: -4deg; transform-origin: 50% 100%; }
+.sauce--small .sauce__pic img { height: 16.5rem; }
+.sauce:nth-child(even) { grid-template-columns: minmax(0, 1fr) 37%; }
+.sauce:nth-child(even) .sauce__pic { order: 2; }
+.sauce:nth-child(even) .sauce__pic img { rotate: 4deg; }
+.sauce__txt { position: relative; z-index: 3; padding-bottom: calc(2.75rem + var(--space-lg)); }
+.sauce__name { font-size: var(--text-name); font-weight: 400; line-height: 1; }
+.heat { display: flex; align-items: center; gap: var(--space-xs); margin-top: var(--space-xs); font-size: var(--text-md); font-weight: 700; }
+.heat svg { flex: none; width: 1.375rem; height: 1.375rem; fill: currentColor; }
+.sauce__say { margin-top: var(--space-xs); font-size: var(--text-md); line-height: 1.38; }
+.sauce__buy, .pack__buy { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-sm); margin-top: var(--space-sm); }
+.sold { display: inline-flex; align-items: center; min-height: 2.875rem; padding: 0 var(--space-md); border-radius: var(--radius-pill); box-shadow: inset 0 0 0 2px var(--color-accent-ink); font-weight: 700; }
+.shelf__more { max-width: none; margin-top: var(--space-xl); padding: 0 var(--gutter); }
+
+/* ---------- waning: packs, the grandpa line, the market ---------- */
+
+.packs { position: relative; z-index: 5; padding-bottom: var(--space-2xl); }
+.packs__boxes { width: 122%; max-width: none; margin: calc(-1 * var(--space-3xl) - var(--space-lg)) 0 0 -11%; rotate: -3deg; }
+.packs__head { position: relative; padding: var(--space-xl) var(--gutter) 0; }
+.packs__moon { top: calc(-2 * var(--u)); width: calc(38 * var(--u)); scale: -1 1; }
+.packs__pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); margin-top: var(--space-xl); padding: 0 var(--gutter); }
+.pack img { width: 108%; max-width: none; margin-left: -4%; aspect-ratio: 5 / 3; object-fit: contain; object-position: 50% 100%; }
+.pack:nth-child(even) img { rotate: 2deg; }
+.pack:nth-child(odd) img { rotate: -2deg; }
+.pack__name { margin-top: var(--space-md); font-size: var(--text-name); font-weight: 400; line-height: 1; }
+.pack p { margin-top: var(--space-xs); font-size: var(--text-md); line-height: 1.45; }
+
+.told { position: relative; padding-top: var(--space-2xl); }
+.told__say { position: relative; z-index: 3; padding: 0 var(--gutter); }
+.told__say .link { margin-top: var(--space-sm); }
+.told__pic { aspect-ratio: 4 / 5; margin-top: var(--space-lg); }
+
+.market { position: relative; padding-top: var(--space-4xl); }
+.market__say { position: relative; z-index: 3; padding: 0 var(--gutter); }
+.market__moon { top: calc(-33 * var(--u)); width: calc(30 * var(--u)); scale: -1 1; }
+.market__say .btn { margin-top: var(--space-md); }
+.market__pic { width: 92%; aspect-ratio: 5 / 4; margin-top: var(--space-xl); }
+
+/* ---------- new moon: the footer ---------- */
+
+.foot { position: relative; z-index: 3; margin-top: calc(-1 * var(--space-xl)); padding: calc(var(--dome-l) + var(--space-lg)) var(--gutter) var(--space-xl); border-radius: 50% 50% 0 0 / var(--dome-l) var(--dome-l) 0 0; background: var(--color-night); color: var(--color-paper); --color-focus: var(--color-paper); }
+.foot__seal { width: 11.5rem; margin-inline: auto; }
+.foot__cols { display: grid; gap: var(--space-xl); margin-top: var(--space-xl); }
+.foot__nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xs) var(--space-lg); }
+.foot__nav a { padding: var(--space-sm) 0; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.1; text-decoration: none; }
+.foot__notes { display: grid; gap: var(--space-2xs); font-size: var(--text-md); }
+.foot__notes p { padding: var(--space-xs) 0; }
+.foot__notes p { max-width: none; }
+
+/* ---------- wide screens ---------- */
+
+@media (min-width: 60rem) {
+  .nav { gap: var(--space-lg); min-height: 4.5rem; }
+  .nav__mark img { height: 3.25rem; }
+  .nav__links { display: flex; gap: var(--space-lg); }
+  .nav__links a { padding: var(--space-xs) 0; font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 0.22em; text-decoration-color: transparent; white-space: nowrap; }
+  .nav__links a:hover { text-decoration-color: currentColor; }
+  .nav__menu { display: none; }
+
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head sky" "lede sky" "hill hill"; grid-template-rows: auto 1fr auto; column-gap: var(--gap-columns); max-width: none; }
+  .hero__head { grid-area: head; grid-column: 1 / -1; grid-row: 1; padding: var(--space-xl) var(--gutter) 0 max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))); pointer-events: none; }
+  .hero__sky { grid-area: sky; grid-row: 1 / 3; height: calc(124 * var(--u)); margin-top: var(--space-md); }
+  .hero__moon { margin-left: calc(-62 * var(--u)); }
+  .hero__bottle { margin-left: calc(-26 * var(--u)); }
+  .disc { top: calc(80 * var(--u)); left: calc(50% - 74 * var(--u)); font-size: calc(4.3 * var(--u)); }
+  .hero__lede { grid-area: lede; padding: var(--space-lg) 0 var(--space-4xl) max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter))); }
+  .hero__hill { grid-area: hill; height: 21rem; margin-top: calc(-13 * var(--u)); }
+  .hero__hill img { object-position: 50% 62%; }
+
+  .year { padding-top: var(--space-3xl); }
+  .beat { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--gap-columns); align-items: center; max-width: var(--container); margin-inline: auto; padding: var(--space-4xl) var(--gutter) 0; }
+  .beat--wide { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .beat:nth-child(even) .beat__say { order: 2; }
+  .beat:nth-child(even) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .beat__say { padding: 0; }
+  .beat__say p, .shelf__head p, .told__say p, .market__say p { margin-top: var(--space-lg); }
+  .beat__ground { margin-top: 0; }
+  .beat__moon, .packs__moon, .market__moon { right: 0; }
+  .land--slope-l, .land--slope-r, .beat--bottle .land { width: 100%; }
+  .beat--jan .beat__head { font-size: var(--text-head); }
+  .eight { max-width: 30rem; height: 5.5rem; }
+  .eight i:nth-child(2), .eight i:nth-child(7) { translate: 0 -1.3rem; }
+  .eight i:nth-child(3), .eight i:nth-child(6) { translate: 0 -2.2rem; }
+  .eight i:nth-child(4), .eight i:nth-child(5) { translate: 0 -2.7rem; }
+
+  .shelf { margin-top: var(--space-2xl); padding: calc(var(--full) * 0.55) 0 calc(var(--dome-l) + var(--space-4xl)); }
+  .shelf__head, .range, .shelf__more { max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+  .range { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--gap-columns); row-gap: var(--space-xl); margin-top: var(--space-2xl); }
+  .sauce, .sauce:nth-child(even) { grid-template-columns: 9.5rem minmax(0, 1fr); padding: var(--space-lg) 0 0; }
+  .sauce:nth-child(even) .sauce__pic { order: 0; }
+  .sauce__pic img { height: 26rem; }
+  .sauce--small .sauce__pic img { height: 20rem; }
+
+  .packs { max-width: var(--container); margin-inline: auto; padding: 0 var(--gutter) var(--space-3xl); }
+  .packs__boxes { width: 66%; margin: calc(-1 * var(--space-4xl) - var(--space-2xl)) auto 0; }
+  .packs__head { padding: var(--space-2xl) 0 0; }
+  .packs__moon { top: 0; right: 4%; }
+  .packs__pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-columns); padding: 0; }
+
+  .told, .market { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--gap-columns); align-items: center; max-width: var(--container); margin-inline: auto; padding: var(--space-4xl) var(--gutter) 0; }
+  .told__say, .market__say { padding: 0; }
+  .told__pic { margin-top: 0; }
+  .market { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
+  .market__say { order: 2; }
+  .market__moon { top: calc(-30 * var(--u)); width: calc(34 * var(--u)); }
+  .market__pic { width: 100%; margin-top: 0; }
+
+  .foot { margin-top: var(--space-3xl); padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--gap-columns); align-items: center; }
+  .foot__seal { width: 17rem; margin-inline: 0; }
+  .foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__moon, .hero__bottle { animation: none; }
+  .js .beat__moon, .js .packs__moon, .js .market__moon { translate: 0 0; transition: none; }
+}
