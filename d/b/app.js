@@ -112,3 +112,5 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.cont
 // farm loop
 const pz = $('#pause'); if (pz) { const v = $('#reel'), set2 = () => pz.textContent = v.paused ? 'Play' : 'Pause'; if (still) v.pause(); pz.addEventListener('click', () => v.paused ? v.play() : v.pause()); v.addEventListener('play', set2); v.addEventListener('pause', set2); }
 })();
+;(function(){function fit(){var vw=document.documentElement.clientWidth,r=document.createRange();document.querySelectorAll('.big').forEach(function(h){h.style.fontSize='';var els=h.querySelectorAll('span');if(!els.length)els=[h];var need=1;els.forEach(function(e){r.selectNodeContents(e);var b=r.getBoundingClientRect();if(!b.width)return;var room=vw-Math.max(b.left,0)-8;if(b.width>room)need=Math.min(need,room/b.width)});if(need<1){h.style.fontSize=parseFloat(getComputedStyle(h).fontSize)*need+'px';h.setAttribute('data-fit',need.toFixed(2))}else h.removeAttribute('data-fit')})}
+fit();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);addEventListener('load',fit);addEventListener('resize',fit)})();
