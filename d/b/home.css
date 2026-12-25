@@ -150,5 +150,5 @@
 #mkt-s{height:calc(var(--u)*980)}
 }
 
-#g1{object-position:50% 50%}#g3 img{object-position:74% 50%}#g4{object-position:50% 50%}
+#g1{object-position:50% 36%}#g3 img{object-position:74% 50%}#g4{object-position:50% 50%}
 @media(min-width:1000px){#g1{top:calc(var(--u)*530);height:calc(var(--u)*400)!important}}

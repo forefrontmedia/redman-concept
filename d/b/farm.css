@@ -103,5 +103,5 @@
 #films-s{height:calc(var(--u)*1200)}
 }
 
-#man img{object-position:50% 78%}#g4 img{object-position:74% 50%}#g5{object-position:50% 50%}
+#man img{object-position:50% 78%}#g1 img{object-position:50% 36%}#g4 img{object-position:74% 50%}#g5{object-position:50% 50%}
 @media(min-width:1000px){#g1{top:calc(var(--u)*360);height:calc(var(--u)*390)}}
